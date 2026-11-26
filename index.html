@@ -224,6 +224,7 @@
 
   .prefill { margin: 4px 0 0; }
   .prefill[hidden] { display: none; }
+  .gift-fields[hidden], .choices[hidden], .group-label[hidden] { display: none; }
 
   .actions {
     margin-top: 22px;
@@ -311,11 +312,71 @@
       </label>
     </div>
 
-    <div class="group-label">Layout</div>
-    <div class="choices" role="radiogroup" aria-label="Layout">
+    <div class="group-label" id="layoutLabel">Layout</div>
+    <div class="choices" id="layoutChoices" role="radiogroup" aria-label="Layout">
       <label class="choice"><input type="radio" name="layout" value="slab" checked><span>Slab</span></label>
       <label class="choice"><input type="radio" name="layout" value="museum"><span>Museum label</span></label>
       <label class="choice"><input type="radio" name="layout" value="ledger"><span>Ledger band</span></label>
+    </div>
+
+    <div class="group-label">Gift tag</div>
+    <label class="field">Christmas gift tag
+      <select id="gift">
+        <option value="">None (artwork tag)</option>
+        <option value="ribbon">Wrapped ribbon</option>
+        <option value="advent">Advent door</option>
+        <option value="postmark">Postmark</option>
+        <option value="shipping">Shipping label</option>
+        <option value="ornament">Ornament window</option>
+        <option value="snowledger">Snow ledger</option>
+        <option value="receipt">Gift receipt</option>
+        <option value="stocking">Stocking tag</option>
+        <option value="woodcut">Woodcut border</option>
+        <option value="knit">Knit band</option>
+        <option value="frost">Cyanotype frost</option>
+        <option value="candle">Candlelight museum</option>
+        <option value="certificate">Gift certificate</option>
+        <option value="chain">Paper chain</option>
+        <option value="crest">Tree topper crest</option>
+        <option value="ticket">Ticket to open</option>
+        <option value="snowflake">Snowflake grid</option>
+        <option value="secret">Secret Santa</option>
+        <option value="until">Do not open until</option>
+        <option value="swap">Swap tag</option>
+      </select>
+    </label>
+    <div class="fields gift-fields" id="giftFields" hidden>
+      <div>
+        <label class="field" data-gf="to">To
+          <input id="to" type="text" maxlength="24" placeholder="Maya" autocomplete="off">
+        </label>
+        <label class="field" data-gf="from"><span class="gf-from-label">From</span>
+          <input id="from" type="text" maxlength="24" placeholder="Beach" autocomplete="off">
+        </label>
+        <label class="field" data-gf="day">Advent day (1–25)
+          <input id="day" type="text" maxlength="2" inputmode="numeric" placeholder="24" autocomplete="off">
+        </label>
+        <label class="field" data-gf="date">Open on
+          <input id="date" type="text" maxlength="12" placeholder="Dec 25" autocomplete="off">
+        </label>
+        <label class="field" data-gf="city">Postmark city
+          <input id="city" type="text" maxlength="20" placeholder="Los Angeles" autocomplete="off">
+        </label>
+      </div>
+      <div>
+        <label class="field" data-gf="note">Note on the back <small>(optional)</small>
+          <input id="note" type="text" maxlength="60" placeholder="Happy holidays" autocomplete="off">
+        </label>
+        <label class="field" data-gf="swapNo">Swap number
+          <input id="swapNo" type="text" maxlength="6" placeholder="017" autocomplete="off">
+        </label>
+        <label class="field" data-gf="swapArtist">Received from
+          <input id="swapArtist" type="text" maxlength="30" placeholder="Maya" autocomplete="off">
+        </label>
+        <label class="field" data-gf="swapTitle">Their piece
+          <input id="swapTitle" type="text" maxlength="40" placeholder="Salt Marsh No. 3" autocomplete="off">
+        </label>
+      </div>
     </div>
 
     <div class="fields">
@@ -587,6 +648,466 @@ const TagEngine = (() => {
     text(ctx, meta, left, sigY + 520, `500 66px ${SANS}`, c.soft, "left", 16);
   }
 
+  // ---------- Christmas gift tags ----------
+  // Each draws inside the white face; the frame color is the main ink (c.frame)
+  // and c.alt is the second ink. Flat colors only, for home printing on white paper.
+  const GL = FACE.x + 150, GR = FACE.x + FACE.w - 150;
+  const GT = FACE.y, GB = FACE.y + FACE.h, GMID = FACE.y + FACE.h / 2 - 40;
+  const fB = (px) => `700 ${px}px ${SANS}`;
+  const fM = (px) => `500 ${px}px ${SANS}`;
+  const fS = (px) => `400 ${px}px ${SERIF}`;
+  const fSB = (px) => `700 ${px}px ${SERIF}`;
+  const fSI = (px) => `italic 400 ${px}px ${SERIF}`;
+  const fMono = (px) => `700 ${px}px 'Courier New', Courier, monospace`;
+  const fMonoR = (px) => `400 ${px}px 'Courier New', Courier, monospace`;
+  // Gift tag fonts (open source, Google Fonts); loaded only once a gift tag is picked.
+  const fXmas = (px) => `700 ${px}px 'Mountains of Christmas', ${SERIF}`;
+  const fPF = (px) => `700 ${px}px 'Playfair Display', ${SERIF}`;
+  const fPFR = (px) => `400 ${px}px 'Playfair Display', ${SERIF}`;
+  const fPFI = (px) => `italic 400 ${px}px 'Playfair Display', ${SERIF}`;
+  const fRye = (px) => `400 ${px}px Rye, ${SERIF}`;
+  const fAlfa = (px) => `400 ${px}px 'Alfa Slab One', ${SERIF}`;
+  const fVT = (px) => `400 ${px}px VT323, 'Courier New', monospace`;
+  const fBebas = (px) => `400 ${px}px 'Bebas Neue', ${SANS}`;
+  const fInter = (w) => (px) => `${w} ${px}px Inter, ${PLAIN}`;
+  const fSilk = (px) => `400 ${px}px Silkscreen, monospace`;
+  const fCaveat = (px) => `400 ${px}px Caveat, cursive`;
+  const fKalam = (px) => `400 ${px}px Kalam, cursive`;
+
+  const GIFT_FONTS_URL = "https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Rye&family=Alfa+Slab+One&family=VT323&family=Bebas+Neue&family=Inter:wght@400;700&family=Silkscreen&family=Caveat&family=Kalam&display=swap";
+  const GIFT_FONT_FACES = ["700 100px 'Mountains of Christmas'", "700 100px 'Playfair Display'", "400 100px 'Playfair Display'",
+    "italic 400 100px 'Playfair Display'", "400 100px Rye", "400 100px 'Alfa Slab One'", "400 100px VT323", "400 100px 'Bebas Neue'",
+    "400 100px Inter", "700 100px Inter", "400 100px Silkscreen", "400 100px Caveat", "400 100px Kalam"];
+  let giftFontsReady = null;
+  function loadGiftFonts() {
+    if (giftFontsReady) return giftFontsReady;
+    giftFontsReady = (async () => {
+      if (!document.querySelector("link[data-gift-fonts]")) {
+        const link = document.createElement("link");
+        link.rel = "stylesheet";
+        link.href = GIFT_FONTS_URL;
+        link.dataset.giftFonts = "1";
+        document.head.appendChild(link);
+        await new Promise((res) => { link.onload = res; link.onerror = res; setTimeout(res, 4000); });
+      }
+      if (!document.fonts || !document.fonts.load) return;
+      try { await Promise.all(GIFT_FONT_FACES.map((f) => document.fonts.load(f))); } catch (e) { /* fall back */ }
+    })();
+    return giftFontsReady;
+  }
+
+  function ln(ctx, str, x, y, font, size, maxW, color, align = "left", sp = 0) {
+    const s = fit(ctx, str, font, size, maxW, sp);
+    text(ctx, str, x, y, font(s), color, align, s * sp);
+    return s;
+  }
+  function clipFace(ctx) {
+    ctx.save();
+    roundRect(ctx, FACE.x, FACE.y, FACE.w, FACE.h, FACE.r);
+    ctx.clip();
+  }
+  const alt = (c) => c.alt || c.ink;
+  const toN = (d) => up(d.to);
+  const fromN = (d) => up(d.from || d.artist);
+  const pieceLine = (d) => [up(d.title), up(d.year), up([d.medium, d.size].filter(Boolean).join(" · "))].filter(Boolean).join(" · ");
+
+  // caps: "TO: MAYA"; otherwise "To Maya" for the script and serif fonts.
+  function toFrom(ctx, d, c, x, y, maxW, big = 300, color, fBig = fB, fSmall = fM, caps = true) {
+    const col = color || c.ink;
+    const t = caps ? "TO: " + toN(d) : "To " + (d.to || "");
+    const f = caps ? "FROM: " + fromN(d) : "From " + (d.from || d.artist || "");
+    ln(ctx, t, x, y, fBig, big, maxW, col);
+    ln(ctx, f, x, y + big * 0.95, fSmall, Math.round(big * 0.64), maxW, col);
+  }
+
+  function ellipseStroke(ctx, cx, cy, rx, ry, rot, color, width) {
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, rot, 0, Math.PI * 2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+
+  function star(ctx, cx, cy, outer, inner, color) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const r = i % 2 ? inner : outer;
+      const a = -Math.PI / 2 + i * Math.PI / 5;
+      ctx[i ? "lineTo" : "moveTo"](cx + r * Math.cos(a), cy + r * Math.sin(a));
+    }
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function flake(ctx, cx, cy, arm, color, width) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = "square";
+    for (let k = 0; k < 6; k++) {
+      const a = k * Math.PI / 3;
+      const px = (t) => cx + Math.cos(a) * arm * t, py = (t) => cy + Math.sin(a) * arm * t;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px(1), py(1)); ctx.stroke();
+      [[0.55, 0.32], [0.8, 0.22]].forEach(([t, len]) => {
+        [-0.7, 0.7].forEach((off) => {
+          ctx.beginPath();
+          ctx.moveTo(px(t), py(t));
+          ctx.lineTo(px(t) + Math.cos(a + off) * arm * len, py(t) + Math.sin(a + off) * arm * len);
+          ctx.stroke();
+        });
+      });
+    }
+    ctx.lineCap = "butt";
+  }
+
+  const GIFTS = {
+    ribbon(ctx, d, c) {
+      const vx = FACE.x + FACE.w * 0.74, hy = GB - 430;
+      clipFace(ctx);
+      ctx.fillStyle = c.frame;
+      ctx.fillRect(vx, GT, 230, FACE.h);
+      ctx.fillRect(FACE.x, hy, FACE.w, 170);
+      ctx.restore();
+      const bx = vx + 115, by = hy + 85;
+      ellipseStroke(ctx, bx - 250, by - 110, 250, 115, 0.4, c.frame, 70);
+      ellipseStroke(ctx, bx + 250, by - 110, 250, 115, -0.4, c.frame, 70);
+      ctx.fillStyle = alt(c);
+      ctx.beginPath(); ctx.arc(bx, by, 95, 0, Math.PI * 2); ctx.fill();
+      const maxW = vx - GL - 650;
+      toFrom(ctx, d, c, GL, GT + 380, maxW, 280, null, fAlfa, fAlfa);
+      ln(ctx, pieceLine(d), GL, GT + 840, fM, 120, maxW, c.soft, "left", 0.04);
+    },
+
+    advent(ctx, d, c) {
+      const dw = 1050, dx = GR - dw, dy = GT + 110, dh = FACE.h - 330;
+      ctx.lineWidth = 50; ctx.strokeStyle = c.frame;
+      ctx.strokeRect(dx, dy, dw, dh);
+      ctx.fillStyle = c.frame;
+      ctx.fillRect(dx + 70, dy + 70, dw - 140, dh - 140);
+      const n = (d.day || "").replace(/\D/g, "").slice(0, 2) || "25";
+      ln(ctx, n, dx + dw / 2 - 50, dy + dh / 2 + 230, fXmas, 640, dw - 460, "#ffffff", "center");
+      ctx.fillStyle = alt(c);
+      ctx.beginPath(); ctx.arc(dx + dw - 160, dy + dh / 2, 42, 0, Math.PI * 2); ctx.fill();
+      const maxW = dx - GL - 220;
+      toFrom(ctx, d, c, GL, GT + 400, maxW, 340, null, fXmas, fXmas, false);
+      ln(ctx, pieceLine(d), GL, GT + 900, fM, 120, maxW, c.soft, "left", 0.04);
+    },
+
+    postmark(ctx, d, c) {
+      const sw = 780, sh = 920, sx = GR - sw, sy = GT + 150;
+      ctx.globalAlpha = 0.14; ctx.fillStyle = c.frame;
+      ctx.fillRect(sx + 60, sy + 60, sw - 120, sh - 120);
+      ctx.globalAlpha = 1;
+      ctx.setLineDash([44, 26]); ctx.lineWidth = 22; ctx.strokeStyle = c.frame;
+      ctx.strokeRect(sx, sy, sw, sh);
+      ctx.setLineDash([]);
+      const tx = sx + sw / 2;
+      ctx.fillStyle = alt(c);
+      ctx.beginPath(); ctx.moveTo(tx, sy + 230); ctx.lineTo(tx + 200, sy + sh - 300); ctx.lineTo(tx - 200, sy + sh - 300); ctx.closePath(); ctx.fill();
+      ctx.fillRect(tx - 40, sy + sh - 300, 80, 90);
+      const cx = sx - 330, cy = sy + sh / 2, r = 380;
+      ctx.lineWidth = 20; ctx.strokeStyle = c.ink;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ln(ctx, up(d.city || "North Pole"), cx, cy - 20, fM, 100, r * 1.55, c.ink, "center", 0.06);
+      ln(ctx, up(d.date || "Dec " + (d.year || "")), cx, cy + 120, fM, 100, r * 1.4, c.ink, "center", 0.06);
+      ctx.lineWidth = 18;
+      const x0 = cx - r - 1100, x1 = cx - r - 60;
+      for (let i = 0; i < 5; i++) {
+        const y = cy - 200 + i * 100;
+        ctx.beginPath(); ctx.moveTo(x0, y);
+        for (let x = x0; x < x1; x += 220) ctx.quadraticCurveTo(x + 55, y - 40, x + 110, y), ctx.quadraticCurveTo(x + 165, y + 40, x + 220, y);
+        ctx.stroke();
+      }
+      const maxW = x0 - GL - 150;
+      toFrom(ctx, d, c, GL, GT + 380, maxW, 280, null, fAlfa, fAlfa);
+      ln(ctx, pieceLine(d), GL, GT + 900, fM, 120, maxW, c.soft, "left", 0.04);
+    },
+
+    shipping(ctx, d, c) {
+      clipFace(ctx);
+      ctx.fillStyle = c.ink;
+      ctx.fillRect(FACE.x, GT, FACE.w, 300);
+      ctx.restore();
+      ln(ctx, "NORTH POLE PARCEL", GL, GT + 225, fBebas, 230, 3000, "#ffffff", "left", 0.08);
+      ln(ctx, "NO. " + up(d.edition || "0001"), GR, GT + 205, fMono, 150, 1400, "#ffffff", "right");
+      ln(ctx, "DELIVER TO", GL, GT + 470, fM, 90, 1200, c.soft, "left", 0.12);
+      ln(ctx, toN(d), GL, GT + 760, fB, 270, 2400, c.ink);
+      ctx.fillStyle = c.soft; ctx.fillRect(GL, GT + 820, 2400, 8);
+      ln(ctx, "SENDER", GL, GT + 1010, fM, 90, 500, c.soft, "left", 0.12);
+      ln(ctx, fromN(d), GL + 520, GT + 1010, fM, 150, 1880, c.ink);
+      const x0 = GL + 2900;
+      ctx.lineWidth = 16; ctx.strokeStyle = c.frame;
+      [GT + 400, GT + 620].forEach((y, i) => {
+        ctx.strokeRect(x0, y, 110, 110);
+        if (i === 0) {
+          ctx.beginPath(); ctx.moveTo(x0 + 20, y + 55); ctx.lineTo(x0 + 48, y + 85); ctx.lineTo(x0 + 95, y + 20); ctx.stroke();
+        }
+      });
+      ln(ctx, "FRAGILE ART", x0 + 170, GT + 510, fBebas, 170, GR - x0 - 170, c.frame, "left", 0.06);
+      ln(ctx, "DO NOT FOLD", x0 + 170, GT + 730, fBebas, 170, GR - x0 - 170, c.frame, "left", 0.06);
+      ln(ctx, pieceLine(d), x0, GT + 1010, fM, 100, GR - x0, c.ink, "left", 0.04);
+    },
+
+    ornament(ctx, d, c) {
+      const cx = W / 2, cy = GMID + 40, r = 470;
+      ctx.fillStyle = alt(c);
+      ctx.fillRect(cx - 110, cy - r - 150, 220, 150);
+      ellipseStroke(ctx, cx, cy - r - 190, 50, 50, 0, c.ink, 16);
+      ellipseStroke(ctx, cx, cy, r, r, 0, c.frame, 90);
+      ln(ctx, d.title || "", cx, cy + 20, fPFI, 170, r * 1.6, c.ink, "center");
+      ln(ctx, [d.year, d.edition].filter(Boolean).join(" · "), cx, cy + 180, fM, 100, r * 1.4, c.soft, "center", 0.06);
+      const sideW = cx - r - 200 - GL;
+      ln(ctx, "TO", GL, GMID - 60, fM, 110, sideW, c.soft, "left", 0.15);
+      ln(ctx, d.to || "", GL, GMID + 220, fPF, 290, sideW, c.ink);
+      ln(ctx, "FROM", GR, GMID - 60, fM, 110, sideW, c.soft, "right", 0.15);
+      ln(ctx, d.from || d.artist || "", GR, GMID + 220, fPF, 290, sideW, c.ink, "right");
+    },
+
+    snowledger(ctx, d, c) {
+      const top = GB - 500;
+      clipFace(ctx);
+      ctx.fillStyle = c.frame;
+      ctx.fillRect(FACE.x, top, FACE.w, 500);
+      ctx.fillStyle = c.face;
+      ctx.beginPath(); ctx.moveTo(FACE.x, top - 5);
+      const bumps = [70, 30, 90, 40, 80, 25, 95, 50, 75, 35, 85, 45];
+      const step = FACE.w / bumps.length;
+      bumps.forEach((h, i) => ctx.quadraticCurveTo(FACE.x + step * (i + 0.5), top + h * 2, FACE.x + step * (i + 1), top + 40));
+      ctx.lineTo(FACE.x + FACE.w, top - 5); ctx.closePath(); ctx.fill();
+      ctx.restore();
+      ln(ctx, "TO: " + toN(d), GL, GT + 380, fBebas, 360, 2500, c.ink, "left", 0.02);
+      ln(ctx, "FROM: " + fromN(d), GR, GT + 380, fBebas, 250, 2200, c.ink, "right", 0.02);
+      ctx.fillStyle = c.frame; ctx.fillRect(GL, GT + 480, GR - GL, 14);
+      ln(ctx, pieceLine(d), GL, GT + 680, fM, 120, GR - GL, c.soft, "left", 0.05);
+    },
+
+    receipt(ctx, d, c) {
+      const l = GL + 200, r = GR - 200;
+      ln(ctx, "*** GIFT RECEIPT ***", W / 2, GT + 230, fVT, 220, 3600, c.ink, "center");
+      const item = "1 x " + (d.title || "Untitled") + (d.year ? " (" + d.year + ")" : "");
+      ln(ctx, item, l, GT + 470, fVT, 190, r - l - 300, c.ink);
+      ln(ctx, "1", r, GT + 470, fVT, 190, 300, c.ink, "right");
+      ln(ctx, "    " + [d.medium, d.size].filter(Boolean).join(", "), l, GT + 620, fVT, 160, r - l, c.soft);
+      ctx.setLineDash([22, 22]); ctx.lineWidth = 10; ctx.strokeStyle = c.ink;
+      ctx.beginPath(); ctx.moveTo(l, GT + 720); ctx.lineTo(r, GT + 720); ctx.stroke(); ctx.setLineDash([]);
+      ln(ctx, "TO   " + (d.to || ""), l, GT + 890, fVT, 190, 2200, c.ink);
+      ln(ctx, "FROM " + (d.from || d.artist || ""), l, GT + 1050, fVT, 190, 2200, c.ink);
+      ln(ctx, "TOTAL: 1 SMALL WORK", r, GT + 1050, fVT, 200, 2000, c.ink, "right");
+      ln(ctx, "NO RETURNS · KEEP FOREVER", W / 2, GT + 1210, fVT, 120, 2400, c.soft, "center");
+    },
+
+    stocking(ctx, d, c) {
+      clipFace(ctx);
+      ctx.fillStyle = c.frame; ctx.fillRect(FACE.x, GT, FACE.w, 700);
+      ctx.fillStyle = alt(c); ctx.fillRect(FACE.x, GT + 740, FACE.w, 50);
+      ctx.restore();
+      ln(ctx, d.to || "", W / 2, GT + 540, fXmas, 500, FACE.w - 700, "#ffffff", "center");
+      ln(ctx, "FROM: " + fromN(d), GL, GB - 200, fM, 170, 2000, c.ink);
+      ln(ctx, pieceLine(d), GR, GB - 200, fM, 110, 1700, c.soft, "right", 0.04);
+    },
+
+    woodcut(ctx, d, c) {
+      const ix = FACE.x + 170, iy = GT + 170, iw = FACE.w - 340, ih = FACE.h - 340;
+      clipFace(ctx);
+      ctx.fillStyle = c.frame; ctx.fillRect(FACE.x, GT, FACE.w, FACE.h);
+      ctx.restore();
+      ctx.fillStyle = c.face; ctx.fillRect(ix, iy, iw, ih);
+      ctx.fillStyle = c.frame;
+      const n = Math.floor(iw / 300), tw = iw / n;
+      for (let i = 0; i < n; i++) {
+        const x = ix + i * tw;
+        ctx.beginPath(); ctx.moveTo(x, iy); ctx.lineTo(x + tw / 2, iy + 150); ctx.lineTo(x + tw, iy); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(x, iy + ih); ctx.lineTo(x + tw / 2, iy + ih - 150); ctx.lineTo(x + tw, iy + ih); ctx.fill();
+      }
+      const line1 = [d.to ? "To " + d.to : "", (d.from || d.artist) ? "From " + (d.from || d.artist) : ""].filter(Boolean).join("  ·  ");
+      ln(ctx, line1, W / 2, GMID + 70, fRye, 270, iw - 700, c.ink, "center");
+      ln(ctx, [d.title, d.year].filter(Boolean).join(", "), W / 2, GMID + 260, fS, 130, iw - 900, c.ink, "center");
+    },
+
+    knit(ctx, d, c) {
+      clipFace(ctx);
+      ctx.fillStyle = c.frame; ctx.fillRect(FACE.x, GT, FACE.w, 380);
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 18; ctx.fillStyle = "#ffffff";
+      for (let x = FACE.x; x < FACE.x + FACE.w; x += 140) {
+        ctx.beginPath(); ctx.moveTo(x, GT + 170);
+        ctx.lineTo(x + 35, GT + 110); ctx.lineTo(x + 70, GT + 170); ctx.lineTo(x + 105, GT + 110); ctx.lineTo(x + 140, GT + 170);
+        ctx.stroke();
+        ctx.fillRect(x + 58, GT + 240, 24, 24);
+        ctx.beginPath(); ctx.moveTo(x, GT + 300);
+        ctx.lineTo(x + 35, GT + 340); ctx.lineTo(x + 70, GT + 300); ctx.lineTo(x + 105, GT + 340); ctx.lineTo(x + 140, GT + 300);
+        ctx.stroke();
+      }
+      ctx.fillStyle = alt(c); ctx.fillRect(FACE.x, GT + 380, FACE.w, 40);
+      ctx.restore();
+      toFrom(ctx, d, c, GL, GT + 740, 3000, 240, null, fSilk, fSilk);
+      ln(ctx, pieceLine(d), GR, GB - 170, fM, 110, 1800, c.soft, "right", 0.04);
+    },
+
+    frost(ctx, d, c) {
+      clipFace(ctx);
+      ctx.fillStyle = c.frame; ctx.fillRect(FACE.x, GT, FACE.w, FACE.h);
+      ctx.restore();
+      const white = "#ffffff";
+      ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 16;
+      const p0 = [GR - 520, GB - 60], p1 = [GR - 440, GMID], p2 = [GR - 160, GT + 70];
+      ctx.beginPath(); ctx.moveTo(...p0); ctx.quadraticCurveTo(...p1, ...p2); ctx.stroke();
+      for (let t = 0.12; t < 0.95; t += 0.08) {
+        const x = (1 - t) ** 2 * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0];
+        const y = (1 - t) ** 2 * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1];
+        const len = 230 * (1 - t) + 70;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - len, y - len * 0.55); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + len, y - len * 0.35); ctx.stroke();
+      }
+      flake(ctx, GR - 1350, GT + 360, 220, "rgba(255,255,255,0.85)", 20);
+      flake(ctx, GR - 1750, GB - 380, 130, "rgba(255,255,255,0.6)", 14);
+      toFrom(ctx, d, c, GL, GT + 380, 2800, 320, white, fPF, fPFR, false);
+      ln(ctx, pieceLine(d), GL, GT + 900, fM, 115, 2900, white, "left", 0.05);
+    },
+
+    candle(ctx, d, c) {
+      const x = GL + 120, y = GT + 360;
+      ctx.fillStyle = "#d6a13a";
+      ctx.beginPath(); ctx.moveTo(x, y - 260);
+      ctx.quadraticCurveTo(x + 140, y - 60, x, y + 40);
+      ctx.quadraticCurveTo(x - 140, y - 60, x, y - 260); ctx.fill();
+      ctx.fillStyle = c.frame; ctx.fillRect(x - 60, y + 60, 120, 480);
+      const x0 = GL + 420, maxW = GR - x0;
+      ln(ctx, d.title || "", x0, GT + 330, fPFI, 220, maxW, c.ink);
+      ln(ctx, [d.artist, d.year].filter(Boolean).join(", "), x0, GT + 530, fPFR, 130, maxW, c.ink);
+      ln(ctx, [d.medium, d.size].filter(Boolean).join("  ·  "), x0, GT + 700, fPFR, 110, maxW, c.soft);
+      ctx.fillStyle = c.frame; ctx.fillRect(x0, GT + 780, 2600, 8);
+      ln(ctx, d.to ? "For " + d.to : "", x0, GT + 990, fPFR, 160, maxW, c.ink);
+      ln(ctx, ("Winter " + (d.year || "") + " · gift of " + (d.from || "the artist")).toUpperCase(), x0, GT + 1190, fM, 80, 1700, c.soft, "left", 0.18);
+    },
+
+    certificate(ctx, d, c) {
+      ctx.lineWidth = 40; ctx.strokeStyle = c.frame;
+      ctx.strokeRect(FACE.x + 90, GT + 90, FACE.w - 180, FACE.h - 180);
+      ctx.lineWidth = 10; ctx.setLineDash([8, 24]);
+      ctx.strokeRect(FACE.x + 170, GT + 170, FACE.w - 340, FACE.h - 340);
+      ctx.setLineDash([]);
+      ln(ctx, "THIS CERTIFIES A GIFT OF", W / 2, GT + 360, fPFR, 100, 3000, c.ink, "center", 0.25);
+      ln(ctx, d.title || "", W / 2, GT + 650, fPFI, 280, 3400, c.ink, "center");
+      const line = [d.to ? "to " + d.to : "", (d.from || d.artist) ? "from " + (d.from || d.artist) : "", d.year].filter(Boolean).join("  ·  ");
+      ln(ctx, line, W / 2, GT + 870, fPFR, 150, 3400, c.ink, "center");
+      const sx = GR - 420, sy = GB - 430;
+      ellipseStroke(ctx, sx, sy, 220, 220, 0, c.frame, 30);
+      ellipseStroke(ctx, sx, sy, 150, 150, 0, c.frame, 10);
+      star(ctx, sx, sy, 100, 42, c.frame);
+    },
+
+    chain(ctx, d, c) {
+      const y = GT + 180, rx = 170, ry = 80, step = 230;
+      const inks = [c.frame, alt(c)];
+      const xs = [];
+      for (let x = FACE.x + 160; x < FACE.x + FACE.w - 60; x += step) xs.push(x);
+      [0, 1].forEach((pass) => xs.forEach((x, i) => {
+        if (i % 2 === pass) ellipseStroke(ctx, x, y, rx, ry, 0, inks[i % 2], 44);
+      }));
+      toFrom(ctx, d, c, GL, GT + 660, 3000, 330, null, fXmas, fXmas, false);
+      ln(ctx, pieceLine(d), GR, GB - 170, fM, 110, 1800, c.soft, "right", 0.04);
+    },
+
+    crest(ctx, d, c) {
+      const cx = W / 2;
+      star(ctx, cx, GT + 240, 190, 80, c.frame);
+      ctx.fillStyle = alt(c);
+      ctx.fillRect(GL + 400, GT + 230, cx - 280 - GL - 400, 12);
+      ctx.fillRect(cx + 280, GT + 230, GR - 400 - cx - 280, 12);
+      ln(ctx, d.to ? "For " + d.to : "", cx, GT + 720, fPF, 300, 3800, c.ink, "center");
+      ln(ctx, (d.from || d.artist) ? "from " + (d.from || d.artist) : "", cx, GT + 920, fPFR, 170, 3000, c.ink, "center");
+      ln(ctx, pieceLine(d), cx, GT + 1110, fM, 100, 3000, c.soft, "center", 0.1);
+    },
+
+    ticket(ctx, d, c) {
+      const sw = 1300;
+      clipFace(ctx);
+      ctx.fillStyle = c.frame; ctx.fillRect(FACE.x, GT, sw, FACE.h);
+      ctx.restore();
+      ctx.setLineDash([50, 40]); ctx.lineWidth = 20; ctx.strokeStyle = c.face;
+      ctx.beginPath(); ctx.moveTo(FACE.x + sw - 10, GT + 30); ctx.lineTo(FACE.x + sw - 10, GB - 30); ctx.stroke();
+      ctx.setLineDash([]);
+      const sx = FACE.x + sw / 2;
+      ln(ctx, "ADMIT", sx, GMID - 150, fRye, 150, sw - 200, "#ffffff", "center", 0.1);
+      ln(ctx, "ONE", sx, GMID + 230, fRye, 360, sw - 200, "#ffffff", "center");
+      ln(ctx, "NO. " + up(d.edition || "0001"), sx, GMID + 420, fM, 100, sw - 200, "#ffffff", "center", 0.1);
+      const x0 = FACE.x + sw + 200, maxW = GR - x0;
+      ln(ctx, "OPEN " + up(d.date || "Dec 25"), x0, GT + 310, fBebas, 180, maxW, alt(c), "left", 0.08);
+      toFrom(ctx, d, c, x0, GT + 620, maxW, 280);
+      ln(ctx, pieceLine(d), x0, GT + 1180, fM, 105, 2200, c.soft, "left", 0.04);
+    },
+
+    snowflake(ctx, d, c) {
+      flake(ctx, GR - 750, GMID + 20, 470, c.frame, 34);
+      const lbl = (s, y) => ln(ctx, s, GL, y, fInter(700), 90, 330, c.soft, "left", 0.2);
+      lbl("TO", GT + 300);
+      ln(ctx, d.to || "", GL + 380, GT + 300, fInter(700), 160, 2200, c.ink);
+      lbl("FROM", GT + 520);
+      ln(ctx, d.from || d.artist || "", GL + 380, GT + 520, fInter(700), 160, 2200, c.ink);
+      ln(ctx, [d.title, d.year, d.size].filter(Boolean).join(" / "), GL, GB - 170, fInter(400), 105, 3000, c.ink);
+    },
+
+    secret(ctx, d, c) {
+      clipFace(ctx);
+      ctx.fillStyle = c.frame; ctx.fillRect(FACE.x, GT, 160, FACE.h);
+      ctx.fillStyle = alt(c); ctx.fillRect(FACE.x + 160, GT, 80, FACE.h);
+      ctx.restore();
+      const x0 = FACE.x + 420;
+      ln(ctx, "TO: " + toN(d), x0, GT + 340, fB, 260, 3800, c.ink);
+      ln(ctx, "From: ???", x0, GT + 960, fKalam, 540, 4200, c.frame);
+      ln(ctx, "SECRET SANTA · NAME ON THE BACK FOLD", GR, GB - 120, fM, 90, 1800, c.soft, "right", 0.1);
+    },
+
+    until(ctx, d, c) {
+      const r = 540, cx = GR - r, cy = GMID + 20;
+      ctx.fillStyle = c.frame;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.setLineDash([40, 30]); ctx.lineWidth = 16; ctx.strokeStyle = "#ffffff";
+      ctx.beginPath(); ctx.arc(cx, cy, r - 80, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ln(ctx, "DO NOT OPEN", cx, cy - 160, fBebas, 140, 760, "#ffffff", "center", 0.08);
+      ln(ctx, "UNTIL", cx, cy - 20, fBebas, 140, 760, "#ffffff", "center", 0.08);
+      ln(ctx, up(d.date || "Dec 25"), cx, cy + 270, fBebas, 340, 760, "#ffffff", "center");
+      const maxW = cx - r - 200 - GL;
+      toFrom(ctx, d, c, GL, GT + 380, maxW, 280, null, fAlfa, fAlfa);
+      ln(ctx, pieceLine(d), GL, GT + 900, fM, 120, maxW, c.soft, "left", 0.04);
+    },
+
+    swap(ctx, d, c) {
+      clipFace(ctx);
+      ctx.fillStyle = c.frame; ctx.fillRect(FACE.x, GT, FACE.w, 300);
+      ctx.restore();
+      ln(ctx, "HOLIDAY SWAP", GL, GT + 225, fBebas, 230, 2400, "#ffffff", "left", 0.08);
+      ln(ctx, "SWAP #" + up(d.swapNo || "001"), GR, GT + 225, fBebas, 230, 1600, "#ffffff", "right", 0.05);
+      ctx.fillStyle = c.frame; ctx.fillRect(W / 2 - 6, GT + 380, 12, FACE.h - 560);
+      const colW = W / 2 - GL - 200, x1 = W / 2 + 180;
+      ln(ctx, "GAVE", GL, GT + 520, fM, 100, colW, c.frame, "left", 0.2);
+      ln(ctx, up(d.artist), GL, GT + 780, fB, 220, colW, c.ink);
+      ln(ctx, d.title || "", GL, GT + 960, fM, 140, colW, c.ink);
+      ln(ctx, "RECEIVED", x1, GT + 520, fM, 100, colW, c.frame, "left", 0.2);
+      ln(ctx, up(d.swapArtist), x1, GT + 780, fB, 220, colW, c.ink);
+      ln(ctx, d.swapTitle || "", x1, GT + 960, fM, 140, colW, c.ink);
+      ln(ctx, up(d.year), GL, GB - 130, fM, 90, 600, c.soft, "left", 0.1);
+    },
+  };
+
+  // Back of a gift tag: optional note, then the signature line.
+  function giftBack(ctx, d, c, key) {
+    const left = FACE.x + 220, right = FACE.x + FACE.w - 220;
+    if (d.note) ln(ctx, d.note, W / 2, FACE.y + 340, fCaveat, 240, right - left, c.ink, "center");
+    const sigY = FACE.y + (d.note ? 640 : 560);
+    ctx.fillStyle = c.ink;
+    ctx.fillRect(left, sigY, right - left, 12);
+    text(ctx, key === "swap" ? "ARTIST SIGNATURE" : "SIGNATURE", left, sigY + 110, `500 66px ${SANS}`, c.soft, "left", 16);
+    const name = key === "swap" ? up(d.artist) : up(d.from || d.artist);
+    ln(ctx, name, left, sigY + 380, fB, 150, right - left, c.ink);
+    ctx.fillStyle = c.line;
+    ctx.fillRect(left, sigY + 420, right - left, 6);
+    const label = key === "secret" ? "YOUR SECRET SANTA" : key === "swap" ? "PRINTED NAME" : "FROM";
+    const meta = [label, up(d.year)].filter(Boolean).join("  ·  ");
+    text(ctx, meta, left, sigY + 520, `500 66px ${SANS}`, c.soft, "left", 16);
+  }
+
   // ---------- Public API ----------
   function setup(canvas) {
     canvas.width = W;
@@ -598,11 +1119,20 @@ const TagEngine = (() => {
   }
 
   // Draws the front onto frontCanvas and the back onto backCanvas.
-  async function render(frontCanvas, backCanvas, data, color, layout, brand) {
+  async function render(frontCanvas, backCanvas, data, color, layout, brand, gift) {
     const q = data.qr ? qrMatrix(data.qr) : null;
 
     const f = setup(frontCanvas);
     drawPanel(f, color);
+    if (gift && GIFTS[gift]) {
+      await loadGiftFonts();
+      GIFTS[gift](f, data, color);
+      drawTab(f, color, brand);
+      const k = setup(backCanvas);
+      drawPanel(k, color);
+      giftBack(k, data, color, gift);
+      return { qrOk: true };
+    }
     if (layout === "museum") frontMuseum(f, data, color, q);
     else if (layout === "ledger") frontLedger(f, data, color, q);
     else frontSlab(f, data, color, q);
@@ -637,7 +1167,7 @@ const TagEngine = (() => {
   const SOURCE = "ACEO";
   const FILENAME = "small-works-tag"; // base name; "-front.jpg" and "-back.jpg" are added
   const BRAND = {"top": "STUDIO WETWARE", "bottom": "SMALL WORKS"};
-  const COLORS = {"terracotta": {"name": "Terracotta", "frame": "#c2562f", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#c2562f", "tabInk": "#ffffff", "band": "#a94a28", "bandInk": "#ffffff", "dot": "#c2562f"}, "ochre": {"name": "Ochre", "frame": "#d6a13a", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#a8791f", "tabInk": "#ffffff", "band": "#c4902e", "bandInk": "#26231f", "dot": "#d6a13a"}, "sage": {"name": "Sage", "frame": "#6e8b67", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#6e8b67", "tabInk": "#ffffff", "band": "#5d7857", "bandInk": "#ffffff", "dot": "#6e8b67"}, "plum": {"name": "Plum", "frame": "#6a3d5d", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#6a3d5d", "tabInk": "#ffffff", "band": "#57324c", "bandInk": "#ffffff", "dot": "#6a3d5d"}, "ink": {"name": "Ink", "frame": "#26231f", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#26231f", "tabInk": "#ffffff", "band": "#3a3631", "bandInk": "#ffffff", "dot": "#26231f"}};
+  const COLORS = {"terracotta": {"name": "Terracotta", "frame": "#c2562f", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#c2562f", "tabInk": "#ffffff", "band": "#a94a28", "bandInk": "#ffffff", "dot": "#c2562f", "alt": "#6e8b67"}, "ochre": {"name": "Ochre", "frame": "#d6a13a", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#a8791f", "tabInk": "#ffffff", "band": "#c4902e", "bandInk": "#26231f", "dot": "#d6a13a", "alt": "#26231f"}, "sage": {"name": "Sage", "frame": "#6e8b67", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#6e8b67", "tabInk": "#ffffff", "band": "#5d7857", "bandInk": "#ffffff", "dot": "#6e8b67", "alt": "#c2562f"}, "plum": {"name": "Plum", "frame": "#6a3d5d", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#6a3d5d", "tabInk": "#ffffff", "band": "#57324c", "bandInk": "#ffffff", "dot": "#6a3d5d", "alt": "#d6a13a"}, "ink": {"name": "Ink", "frame": "#26231f", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#26231f", "tabInk": "#ffffff", "band": "#3a3631", "bandInk": "#ffffff", "dot": "#26231f", "alt": "#c2562f"}, "cranberry": {"name": "Cranberry", "frame": "#9b1b30", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#9b1b30", "tabInk": "#ffffff", "band": "#7f1627", "bandInk": "#ffffff", "dot": "#9b1b30", "alt": "#1f4d3a"}, "pine": {"name": "Pine", "frame": "#1f4d3a", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#1f4d3a", "tabInk": "#ffffff", "band": "#183d2e", "bandInk": "#ffffff", "dot": "#1f4d3a", "alt": "#9b1b30"}, "holly": {"name": "Holly", "frame": "#2e6b34", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#2e6b34", "tabInk": "#ffffff", "band": "#255a2b", "bandInk": "#ffffff", "dot": "#2e6b34", "alt": "#c62828"}, "peppermint": {"name": "Peppermint", "frame": "#c62828", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#c62828", "tabInk": "#ffffff", "band": "#a82020", "bandInk": "#ffffff", "dot": "#c62828", "alt": "#2e6b34"}, "snow": {"name": "Snow grey", "frame": "#8a9099", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#6f757d", "tabInk": "#ffffff", "band": "#767c85", "bandInk": "#ffffff", "dot": "#8a9099", "alt": "#9b1b30"}, "cocoa": {"name": "Cocoa", "frame": "#5a3a29", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#5a3a29", "tabInk": "#ffffff", "band": "#4a2f21", "bandInk": "#ffffff", "dot": "#5a3a29", "alt": "#c8912e"}, "frost": {"name": "Frost", "frame": "#2a6f97", "face": "#ffffff", "ink": "#26231f", "soft": "#7a736b", "line": "#e7e1d8", "tabBg": "#2a6f97", "tabInk": "#ffffff", "band": "#225c7e", "bandInk": "#ffffff", "dot": "#2a6f97", "alt": "#c8912e"}};
 
   // Header menu
   (() => {
@@ -659,7 +1189,7 @@ const TagEngine = (() => {
   const canvasBack = document.getElementById("canvasBack");
   const downloadBtn = document.getElementById("downloadBtn");
   const statusEl = document.getElementById("status");
-  const ids = ["title", "artist", "medium", "size", "edition", "year", "qr"];
+  const ids = ["title", "artist", "medium", "size", "edition", "year", "qr", "to", "from", "note", "day", "date", "city", "swapNo", "swapArtist", "swapTitle"];
   const fields = {};
   ids.forEach(id => { const el = document.getElementById(id); if (el) fields[id] = el; });
   fields.year.value = String(new Date().getFullYear());
@@ -691,7 +1221,7 @@ const TagEngine = (() => {
     const token = ++renderToken;
     await fontsReady;
     if (token !== renderToken) return;
-    const result = await TagEngine.render(canvas, canvasBack, data(), COLORS[picked("color")], picked("layout"), BRAND);
+    const result = await TagEngine.render(canvas, canvasBack, data(), COLORS[picked("color")], picked("layout"), BRAND, giftEl.value);
     ready = true;
     downloadBtn.disabled = false;
     statusEl.textContent = result.qrOk ? "" : "That link is too long for a QR code. Try a shorter link.";
@@ -731,7 +1261,7 @@ const TagEngine = (() => {
     if (!LOG_URL) return;
     try {
       const d = data();
-      const entry = Object.assign({ source: SOURCE, layout: picked("layout"), color: picked("color") }, d);
+      const entry = Object.assign({ source: SOURCE, layout: giftEl.value ? "gift-" + giftEl.value : picked("layout"), color: picked("color"), gift: giftEl.value }, d);
       const key = JSON.stringify(entry);
       if (key === lastLoggedKey) return;
       lastLoggedKey = key;
@@ -792,12 +1322,37 @@ const TagEngine = (() => {
     statusEl.textContent = "Downloaded front and back.";
   }
 
+
+  // ---- Christmas gift tags ----
+  const giftEl = document.getElementById("gift");
+  const giftFields = document.getElementById("giftFields");
+  const GIFT_COLOR = {ribbon:"cranberry", advent:"pine", postmark:"cranberry", shipping:"cranberry", ornament:"cranberry",
+    snowledger:"pine", receipt:"ink", stocking:"cranberry", woodcut:"pine", knit:"cranberry", frost:"frost",
+    candle:"cranberry", certificate:"plum", chain:"cranberry", crest:"ochre", ticket:"pine", snowflake:"snow",
+    secret:"cranberry", until:"cranberry", swap:"cocoa"};
+  const GIFT_EXTRA = {advent:["day"], postmark:["city", "date"], ticket:["date"], until:["date"], swap:["swapNo", "swapArtist", "swapTitle"]};
+  function syncGift() {
+    const g = giftEl.value;
+    giftFields.hidden = !g;
+    document.getElementById("layoutLabel").hidden = !!g;
+    document.getElementById("layoutChoices").hidden = !!g;
+    const show = new Set(g ? (g === "swap" ? ["note"] : ["to", "from", "note"]).concat(GIFT_EXTRA[g] || []) : []);
+    giftFields.querySelectorAll("[data-gf]").forEach(el => { el.style.display = show.has(el.dataset.gf) ? "" : "none"; });
+    giftFields.querySelector(".gf-from-label").textContent = g === "secret" ? "From (printed on the back fold only)" : "From";
+    if (g && GIFT_COLOR[g]) {
+      const r = document.querySelector(`input[name="color"][value="${GIFT_COLOR[g]}"]`);
+      if (r) r.checked = true;
+    }
+  }
+  giftEl.addEventListener("change", () => { syncGift(); generate(); });
+
   downloadBtn.addEventListener("click", download);
   document.querySelectorAll('input[name="layout"], input[name="color"]').forEach(el => el.addEventListener("change", generate));
   Object.values(fields).forEach(el => el.addEventListener("input", schedule));
 
 
 
+  syncGift();
   generate();
 })();
 </script>
