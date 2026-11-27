@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Small Works | ACEO Tag Maker</title>
-<meta name="description" content="Make a folding tag for an ACEO or small artwork: title, artist, medium, edition, and a signature panel on the back.">
+<title>Small Works | Display and Gift Tag Maker</title>
+<meta name="description" content="Make folding display tags for ACEOs and small artworks, and Christmas gift tags for any gift, with an optional back.">
 <link rel="icon" type="image/png" sizes="32x32" href="sw-favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="sw-apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -111,7 +111,55 @@
     .sw-header .title .sub { font-size: 11px; }
   }
   footer { text-align: center; margin-top: 24px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--muted); }
-  footer a { color: var(--ink); }
+  footer a { color: var(--ink); text-decoration: none; }
+  footer a:focus-visible { text-decoration: underline; }
+  @media (hover: hover) { footer a:hover { text-decoration: underline; } }
+
+  .community {
+    text-align: center;
+    padding: 4px 16px 36px;
+  }
+
+  .community p {
+    margin: 0;
+    color: var(--ink);
+    font-family: Oswald, Arial, sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .community a.reddit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    padding: 10px 22px;
+    letter-spacing: normal;
+    border-radius: 999px;
+    background: #ff4500;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    text-transform: none;
+    text-decoration: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .community a.reddit-btn svg { width: 26px; height: 26px; fill: currentColor; flex: none; pointer-events: none; }
+
+  .community a.reddit-btn:focus-visible,
+  .community a.reddit-btn:active { background: #e03d00; }
+  @media (hover: hover) {
+    .community a.reddit-btn:hover { background: #e03d00; }
+  }
+
+  label.check { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; margin: 18px 0 4px; cursor: pointer; }
+  label.check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--accent); }
+  .fields[hidden], .preview canvas[hidden] { display: none; }
 
   main {
     max-width: 960px;
@@ -297,13 +345,13 @@
 <div class="swt-strip"></div>
 <script src="https://beachkila.github.io/SiteMap/strip.js" defer></script>
 <main>
-  <h1>Make a display tag for your ACEO</h1>
+  <h1>Make display tags for small works and tags for any gift</h1>
 
   <div class="card">
     <div class="preview">
       <canvas id="canvas" width="5600" height="1600" aria-label="Preview of the front of your tag" role="img"></canvas>
       <canvas id="canvasBack" width="5600" height="1600" aria-label="Preview of the signature back of your tag" role="img"></canvas>
-      <p class="preview-note">Front and signature back download as two separate files, ready to drop into the print template.</p>
+      <p class="preview-note" id="previewNote">Front and back download as one file, joined at the fold line.</p>
     </div>
 
     <div class="prefill" id="prefill" hidden>
@@ -320,9 +368,9 @@
     </div>
 
     <div class="group-label">Gift tag</div>
-    <label class="field">Christmas gift tag
+    <label class="field">Christmas gift tag <small>(for any gift)</small>
       <select id="gift">
-        <option value="">None (artwork tag)</option>
+        <option value="">None, make an artwork display tag</option>
         <option value="ribbon">Wrapped ribbon</option>
         <option value="advent">Advent door</option>
         <option value="postmark">Postmark</option>
@@ -348,7 +396,7 @@
     <div class="fields gift-fields" id="giftFields" hidden>
       <div>
         <label class="field" data-gf="to">To
-          <input id="to" type="text" maxlength="24" placeholder="Maya" autocomplete="off">
+          <input id="to" type="text" maxlength="24" placeholder="Melissa" autocomplete="off">
         </label>
         <label class="field" data-gf="from"><span class="gf-from-label">From</span>
           <input id="from" type="text" maxlength="24" placeholder="Beach" autocomplete="off">
@@ -367,19 +415,22 @@
         <label class="field" data-gf="note">Note on the back <small>(optional)</small>
           <input id="note" type="text" maxlength="60" placeholder="Happy holidays" autocomplete="off">
         </label>
+        <label class="field" data-gf="myTitle">Your gift
+          <input id="myTitle" type="text" maxlength="40" placeholder="Peppermint bark" autocomplete="off">
+        </label>
         <label class="field" data-gf="swapNo">Swap number
           <input id="swapNo" type="text" maxlength="6" placeholder="017" autocomplete="off">
         </label>
         <label class="field" data-gf="swapArtist">Received from
-          <input id="swapArtist" type="text" maxlength="30" placeholder="Maya" autocomplete="off">
+          <input id="swapArtist" type="text" maxlength="30" placeholder="Melissa" autocomplete="off">
         </label>
-        <label class="field" data-gf="swapTitle">Their piece
-          <input id="swapTitle" type="text" maxlength="40" placeholder="Salt Marsh No. 3" autocomplete="off">
+        <label class="field" data-gf="swapTitle">Their gift
+          <input id="swapTitle" type="text" maxlength="40" placeholder="Wool scarf" autocomplete="off">
         </label>
       </div>
     </div>
 
-    <div class="fields">
+    <div class="fields" id="artFields">
       <div>
         <div class="group-label">The piece</div>
         <label class="field">Title
@@ -409,14 +460,25 @@
     <div class="group-label">Frame color</div>
     <div class="choices" id="colors" role="radiogroup" aria-label="Frame color"></div>
 
+    <label class="check"><input type="checkbox" id="includeBack" checked><span>Include the back<br><small style="color:var(--muted)">Front and back download as one file, joined at the fold line.</small></span></label>
+
     <div class="actions">
       <button id="downloadBtn" type="button" disabled>Download .JPG</button>
       <p id="status" role="status" aria-live="polite"></p>
       <a class="template-link" href="tag-print-template.docx" download>Print template (.docx, 5 tags per page)</a>
     </div>
   </div>
-  <footer>Small Works is a <a href="https://studiowetware.com">Studio Wetware</a> tool.</footer>
-</main>
+  </main>
+
+<section class="community">
+  <p>Share your Small Works tag
+    <a class="reddit-btn" href="https://www.reddit.com/r/StudioWetware/"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 0C5.373 0 0 5.373 0 12c0 3.314 1.343 6.314 3.515 8.485l-2.286 2.286C.775 23.225 1.097 24 1.738 24H12c6.627 0 12-5.373 12-12S18.627 0 12 0Zm4.388 3.199c1.104 0 1.999.895 1.999 1.999 0 1.105-.895 2-1.999 2-.946 0-1.739-.657-1.947-1.539v.002c-1.147.162-2.032 1.15-2.032 2.341v.007c1.776.067 3.4.567 4.686 1.363.473-.363 1.064-.58 1.707-.58 1.547 0 2.802 1.254 2.802 2.802 0 1.117-.655 2.081-1.601 2.531-.088 3.256-3.637 5.876-7.997 5.876-4.361 0-7.905-2.617-7.998-5.87-.954-.447-1.614-1.415-1.614-2.538 0-1.548 1.255-2.802 2.803-2.802.645 0 1.239.218 1.712.585 1.275-.79 2.881-1.291 4.64-1.365v-.01c0-1.663 1.263-3.034 2.88-3.207.188-.911.993-1.595 1.959-1.595Zm-8.085 8.376c-.784 0-1.459.78-1.506 1.797-.047 1.016.64 1.429 1.426 1.429.786 0 1.371-.369 1.418-1.385.047-1.017-.553-1.841-1.338-1.841Zm7.406 0c-.786 0-1.385.824-1.338 1.841.047 1.017.634 1.385 1.418 1.385.785 0 1.473-.413 1.426-1.429-.046-1.017-.721-1.797-1.506-1.797Zm-3.703 4.013c-.974 0-1.907.048-2.77.135-.147.015-.241.168-.183.305.483 1.154 1.622 1.964 2.953 1.964 1.33 0 2.47-.81 2.953-1.964.057-.137-.037-.29-.184-.305-.863-.087-1.795-.135-2.769-.135Z"/></svg>r/StudioWetware</a>
+  </p>
+</section>
+
+<footer>
+  <a href="https://studiowetware.com">A Studio Wetware Project.</a>
+</footer>
 
 <script>
 // Artist tag engine — shared by Small Works and The Cyanotype Network tag makers.
@@ -709,7 +771,7 @@ const TagEngine = (() => {
   const alt = (c) => c.alt || c.ink;
   const toN = (d) => up(d.to);
   const fromN = (d) => up(d.from || d.artist);
-  const pieceLine = (d) => [up(d.title), up(d.year), up([d.medium, d.size].filter(Boolean).join(" · "))].filter(Boolean).join(" · ");
+  const pieceLine = (d) => ["HAPPY HOLIDAYS", up(d.year)].filter(Boolean).join(" · ");
 
   // caps: "TO: MAYA"; otherwise "To Maya" for the script and serif fonts.
   function toFrom(ctx, d, c, x, y, maxW, big = 300, color, fBig = fB, fSmall = fM, caps = true) {
@@ -829,7 +891,7 @@ const TagEngine = (() => {
       ctx.fillRect(FACE.x, GT, FACE.w, 300);
       ctx.restore();
       ln(ctx, "NORTH POLE PARCEL", GL, GT + 225, fBebas, 230, 3000, "#ffffff", "left", 0.08);
-      ln(ctx, "NO. " + up(d.edition || "0001"), GR, GT + 205, fMono, 150, 1400, "#ffffff", "right");
+      ln(ctx, "NO. 1225", GR, GT + 205, fMono, 150, 1400, "#ffffff", "right");
       ln(ctx, "DELIVER TO", GL, GT + 470, fM, 90, 1200, c.soft, "left", 0.12);
       ln(ctx, toN(d), GL, GT + 760, fB, 270, 2400, c.ink);
       ctx.fillStyle = c.soft; ctx.fillRect(GL, GT + 820, 2400, 8);
@@ -843,7 +905,7 @@ const TagEngine = (() => {
           ctx.beginPath(); ctx.moveTo(x0 + 20, y + 55); ctx.lineTo(x0 + 48, y + 85); ctx.lineTo(x0 + 95, y + 20); ctx.stroke();
         }
       });
-      ln(ctx, "FRAGILE ART", x0 + 170, GT + 510, fBebas, 170, GR - x0 - 170, c.frame, "left", 0.06);
+      ln(ctx, "FRAGILE", x0 + 170, GT + 510, fBebas, 170, GR - x0 - 170, c.frame, "left", 0.06);
       ln(ctx, "DO NOT FOLD", x0 + 170, GT + 730, fBebas, 170, GR - x0 - 170, c.frame, "left", 0.06);
       ln(ctx, pieceLine(d), x0, GT + 1010, fM, 100, GR - x0, c.ink, "left", 0.04);
     },
@@ -854,8 +916,9 @@ const TagEngine = (() => {
       ctx.fillRect(cx - 110, cy - r - 150, 220, 150);
       ellipseStroke(ctx, cx, cy - r - 190, 50, 50, 0, c.ink, 16);
       ellipseStroke(ctx, cx, cy, r, r, 0, c.frame, 90);
-      ln(ctx, d.title || "", cx, cy + 20, fPFI, 170, r * 1.6, c.ink, "center");
-      ln(ctx, [d.year, d.edition].filter(Boolean).join(" · "), cx, cy + 180, fM, 100, r * 1.4, c.soft, "center", 0.06);
+      ln(ctx, "Merry", cx, cy - 40, fPFI, 170, r * 1.5, c.ink, "center");
+      ln(ctx, "Christmas", cx, cy + 130, fPFI, 170, r * 1.5, c.ink, "center");
+      ln(ctx, up(d.year), cx, cy + 270, fM, 90, r * 1.2, c.soft, "center", 0.1);
       const sideW = cx - r - 200 - GL;
       ln(ctx, "TO", GL, GMID - 60, fM, 110, sideW, c.soft, "left", 0.15);
       ln(ctx, d.to || "", GL, GMID + 220, fPF, 290, sideW, c.ink);
@@ -884,15 +947,15 @@ const TagEngine = (() => {
     receipt(ctx, d, c) {
       const l = GL + 200, r = GR - 200;
       ln(ctx, "*** GIFT RECEIPT ***", W / 2, GT + 230, fVT, 220, 3600, c.ink, "center");
-      const item = "1 x " + (d.title || "Untitled") + (d.year ? " (" + d.year + ")" : "");
+      const item = "1 x Gift" + (d.year ? " (" + d.year + ")" : "");
       ln(ctx, item, l, GT + 470, fVT, 190, r - l - 300, c.ink);
       ln(ctx, "1", r, GT + 470, fVT, 190, 300, c.ink, "right");
-      ln(ctx, "    " + [d.medium, d.size].filter(Boolean).join(", "), l, GT + 620, fVT, 160, r - l, c.soft);
+      ln(ctx, "    wrapped with care", l, GT + 620, fVT, 160, r - l, c.soft);
       ctx.setLineDash([22, 22]); ctx.lineWidth = 10; ctx.strokeStyle = c.ink;
       ctx.beginPath(); ctx.moveTo(l, GT + 720); ctx.lineTo(r, GT + 720); ctx.stroke(); ctx.setLineDash([]);
       ln(ctx, "TO   " + (d.to || ""), l, GT + 890, fVT, 190, 2200, c.ink);
       ln(ctx, "FROM " + (d.from || d.artist || ""), l, GT + 1050, fVT, 190, 2200, c.ink);
-      ln(ctx, "TOTAL: 1 SMALL WORK", r, GT + 1050, fVT, 200, 2000, c.ink, "right");
+      ln(ctx, "TOTAL: 1 GIFT", r, GT + 1050, fVT, 200, 2000, c.ink, "right");
       ln(ctx, "NO RETURNS · KEEP FOREVER", W / 2, GT + 1210, fVT, 120, 2400, c.soft, "center");
     },
 
@@ -921,7 +984,7 @@ const TagEngine = (() => {
       }
       const line1 = [d.to ? "To " + d.to : "", (d.from || d.artist) ? "From " + (d.from || d.artist) : ""].filter(Boolean).join("  ·  ");
       ln(ctx, line1, W / 2, GMID + 70, fRye, 270, iw - 700, c.ink, "center");
-      ln(ctx, [d.title, d.year].filter(Boolean).join(", "), W / 2, GMID + 260, fS, 130, iw - 900, c.ink, "center");
+      ln(ctx, "Merry Christmas, " + (d.year || ""), W / 2, GMID + 260, fS, 130, iw - 900, c.ink, "center");
     },
 
     knit(ctx, d, c) {
@@ -972,12 +1035,11 @@ const TagEngine = (() => {
       ctx.quadraticCurveTo(x - 140, y - 60, x, y - 260); ctx.fill();
       ctx.fillStyle = c.frame; ctx.fillRect(x - 60, y + 60, 120, 480);
       const x0 = GL + 420, maxW = GR - x0;
-      ln(ctx, d.title || "", x0, GT + 330, fPFI, 220, maxW, c.ink);
-      ln(ctx, [d.artist, d.year].filter(Boolean).join(", "), x0, GT + 530, fPFR, 130, maxW, c.ink);
-      ln(ctx, [d.medium, d.size].filter(Boolean).join("  ·  "), x0, GT + 700, fPFR, 110, maxW, c.soft);
-      ctx.fillStyle = c.frame; ctx.fillRect(x0, GT + 780, 2600, 8);
-      ln(ctx, d.to ? "For " + d.to : "", x0, GT + 990, fPFR, 160, maxW, c.ink);
-      ln(ctx, ("Winter " + (d.year || "") + " · gift of " + (d.from || "the artist")).toUpperCase(), x0, GT + 1190, fM, 80, 1700, c.soft, "left", 0.18);
+      ln(ctx, "Happy Holidays", x0, GT + 330, fPFI, 220, maxW, c.ink);
+      ln(ctx, d.to ? "For " + d.to : "", x0, GT + 560, fPFR, 160, maxW, c.ink);
+      ln(ctx, (d.from || d.artist) ? "from " + (d.from || d.artist) : "", x0, GT + 740, fPFR, 130, maxW, c.soft);
+      ctx.fillStyle = c.frame; ctx.fillRect(x0, GT + 830, 2600, 8);
+      ln(ctx, ("Winter " + (d.year || "")).toUpperCase(), x0, GT + 1010, fM, 90, 1700, c.soft, "left", 0.18);
     },
 
     certificate(ctx, d, c) {
@@ -986,9 +1048,9 @@ const TagEngine = (() => {
       ctx.lineWidth = 10; ctx.setLineDash([8, 24]);
       ctx.strokeRect(FACE.x + 170, GT + 170, FACE.w - 340, FACE.h - 340);
       ctx.setLineDash([]);
-      ln(ctx, "THIS CERTIFIES A GIFT OF", W / 2, GT + 360, fPFR, 100, 3000, c.ink, "center", 0.25);
-      ln(ctx, d.title || "", W / 2, GT + 650, fPFI, 280, 3400, c.ink, "center");
-      const line = [d.to ? "to " + d.to : "", (d.from || d.artist) ? "from " + (d.from || d.artist) : "", d.year].filter(Boolean).join("  ·  ");
+      ln(ctx, "THIS CERTIFIES A GIFT FOR", W / 2, GT + 360, fPFR, 100, 3000, c.ink, "center", 0.25);
+      ln(ctx, d.to || "", W / 2, GT + 650, fPFI, 280, 3400, c.ink, "center");
+      const line = [(d.from || d.artist) ? "from " + (d.from || d.artist) : "", d.year].filter(Boolean).join("  ·  ");
       ln(ctx, line, W / 2, GT + 870, fPFR, 150, 3400, c.ink, "center");
       const sx = GR - 420, sy = GB - 430;
       ellipseStroke(ctx, sx, sy, 220, 220, 0, c.frame, 30);
@@ -1030,7 +1092,7 @@ const TagEngine = (() => {
       const sx = FACE.x + sw / 2;
       ln(ctx, "ADMIT", sx, GMID - 150, fRye, 150, sw - 200, "#ffffff", "center", 0.1);
       ln(ctx, "ONE", sx, GMID + 230, fRye, 360, sw - 200, "#ffffff", "center");
-      ln(ctx, "NO. " + up(d.edition || "0001"), sx, GMID + 420, fM, 100, sw - 200, "#ffffff", "center", 0.1);
+      ln(ctx, "NO. 1225", sx, GMID + 420, fM, 100, sw - 200, "#ffffff", "center", 0.1);
       const x0 = FACE.x + sw + 200, maxW = GR - x0;
       ln(ctx, "OPEN " + up(d.date || "Dec 25"), x0, GT + 310, fBebas, 180, maxW, alt(c), "left", 0.08);
       toFrom(ctx, d, c, x0, GT + 620, maxW, 280);
@@ -1044,7 +1106,7 @@ const TagEngine = (() => {
       ln(ctx, d.to || "", GL + 380, GT + 300, fInter(700), 160, 2200, c.ink);
       lbl("FROM", GT + 520);
       ln(ctx, d.from || d.artist || "", GL + 380, GT + 520, fInter(700), 160, 2200, c.ink);
-      ln(ctx, [d.title, d.year, d.size].filter(Boolean).join(" / "), GL, GB - 170, fInter(400), 105, 3000, c.ink);
+      ln(ctx, ["Happy holidays", d.year].filter(Boolean).join(" / "), GL, GB - 170, fInter(400), 105, 3000, c.ink);
     },
 
     secret(ctx, d, c) {
@@ -1098,12 +1160,12 @@ const TagEngine = (() => {
     const sigY = FACE.y + (d.note ? 640 : 560);
     ctx.fillStyle = c.ink;
     ctx.fillRect(left, sigY, right - left, 12);
-    text(ctx, key === "swap" ? "ARTIST SIGNATURE" : "SIGNATURE", left, sigY + 110, `500 66px ${SANS}`, c.soft, "left", 16);
+    text(ctx, "SIGNATURE", left, sigY + 110, `500 66px ${SANS}`, c.soft, "left", 16);
     const name = key === "swap" ? up(d.artist) : up(d.from || d.artist);
     ln(ctx, name, left, sigY + 380, fB, 150, right - left, c.ink);
     ctx.fillStyle = c.line;
     ctx.fillRect(left, sigY + 420, right - left, 6);
-    const label = key === "secret" ? "YOUR SECRET SANTA" : key === "swap" ? "PRINTED NAME" : "FROM";
+    const label = key === "secret" ? "YOUR SECRET SANTA" : "FROM";
     const meta = [label, up(d.year)].filter(Boolean).join("  ·  ");
     text(ctx, meta, left, sigY + 520, `500 66px ${SANS}`, c.soft, "left", 16);
   }
@@ -1156,7 +1218,23 @@ const TagEngine = (() => {
     return t.toDataURL("image/jpeg", 0.75);
   }
 
-  return { render, thumbnail, loadFonts };
+  // Front and back butted together on one sheet: the back sits above the front,
+  // turned upside down, so it reads upright once the tag is folded at the seam.
+  function combine(frontCanvas, backCanvas) {
+    const out = document.createElement("canvas");
+    out.width = W;
+    out.height = FACE_H * 2;
+    const ctx = out.getContext("2d");
+    ctx.save();
+    ctx.translate(W, FACE_H);
+    ctx.rotate(Math.PI);
+    ctx.drawImage(backCanvas, 0, 0);
+    ctx.restore();
+    ctx.drawImage(frontCanvas, 0, FACE_H);
+    return out;
+  }
+
+  return { render, thumbnail, loadFonts, combine };
 })();
 
 </script>
@@ -1189,7 +1267,7 @@ const TagEngine = (() => {
   const canvasBack = document.getElementById("canvasBack");
   const downloadBtn = document.getElementById("downloadBtn");
   const statusEl = document.getElementById("status");
-  const ids = ["title", "artist", "medium", "size", "edition", "year", "qr", "to", "from", "note", "day", "date", "city", "swapNo", "swapArtist", "swapTitle"];
+  const ids = ["title", "artist", "medium", "size", "edition", "year", "qr", "to", "from", "note", "day", "date", "city", "swapNo", "swapArtist", "swapTitle", "myTitle"];
   const fields = {};
   ids.forEach(id => { const el = document.getElementById(id); if (el) fields[id] = el; });
   fields.year.value = String(new Date().getFullYear());
@@ -1209,6 +1287,14 @@ const TagEngine = (() => {
   function data() {
     const d = {};
     ids.forEach(id => { d[id] = fields[id] ? fields[id].value.trim() : ""; });
+    const gift = document.getElementById("gift").value;
+    if (gift) {
+      // Gift tags don't use the artwork fields; the year stays as the current year.
+      ["title", "artist", "medium", "size", "edition"].forEach(k => { d[k] = ""; });
+      if (gift === "swap") { d.artist = d.from; d.title = d.myTitle; }
+    } else {
+      ["to", "from", "note", "day", "date", "city", "swapNo", "swapArtist", "swapTitle", "myTitle"].forEach(k => { d[k] = ""; });
+    }
     if (d.qr && !/^https?:\/\/\S+\.\S+/i.test(d.qr)) d.qr = "";
     return d;
   }
@@ -1231,17 +1317,29 @@ const TagEngine = (() => {
   // Make the two JPGs ahead of time, so a tap can hand them to the phone's
   // share sheet straight away (phones only allow that right after a tap).
   let files = null;
+  const includeBack = document.getElementById("includeBack");
+  const previewNote = document.getElementById("previewNote");
+  function syncBack() {
+    canvasBack.hidden = !includeBack.checked;
+    previewNote.textContent = includeBack.checked
+      ? "Front and back download as one file, joined at the fold line."
+      : "Only the front downloads.";
+  }
+  includeBack.addEventListener("change", () => { syncBack(); prepareFiles(renderToken); });
   function toBlob(c) {
     return new Promise(resolve => c.toBlob(resolve, "image/jpeg", 0.95));
   }
   async function prepareFiles(token) {
     files = null;
-    const [front, back] = await Promise.all([toBlob(canvas), toBlob(canvasBack)]);
-    if (token !== renderToken || !front || !back) return;
-    files = [
-      new File([front], FILENAME + "-front.jpg", { type: "image/jpeg" }),
-      new File([back], FILENAME + "-back.jpg", { type: "image/jpeg" }),
-    ];
+    if (includeBack.checked) {
+      const both = await toBlob(TagEngine.combine(canvas, canvasBack));
+      if (token !== renderToken || !both) return;
+      files = [new File([both], FILENAME + ".jpg", { type: "image/jpeg" })];
+    } else {
+      const front = await toBlob(canvas);
+      if (token !== renderToken || !front) return;
+      files = [new File([front], FILENAME + "-front.jpg", { type: "image/jpeg" })];
+    }
   }
 
   // Phones and tablets: one share sheet with both images ("Save 2 Images").
@@ -1261,7 +1359,7 @@ const TagEngine = (() => {
     if (!LOG_URL) return;
     try {
       const d = data();
-      const entry = Object.assign({ source: SOURCE, layout: giftEl.value ? "gift-" + giftEl.value : picked("layout"), color: picked("color"), gift: giftEl.value }, d);
+      const entry = Object.assign({ source: SOURCE, back: includeBack.checked ? "yes" : "no", layout: giftEl.value ? "gift-" + giftEl.value : picked("layout"), color: picked("color"), gift: giftEl.value }, d);
       const key = JSON.stringify(entry);
       if (key === lastLoggedKey) return;
       lastLoggedKey = key;
@@ -1308,7 +1406,7 @@ const TagEngine = (() => {
     if (canShareBoth(files)) {
       try {
         await navigator.share({ files });
-        statusEl.textContent = "Saved front and back.";
+        statusEl.textContent = includeBack.checked ? "Saved the tag with its back." : "Saved the front.";
         return;
       } catch (e) {
         if (e && e.name === "AbortError") { statusEl.textContent = ""; return; }
@@ -1317,9 +1415,7 @@ const TagEngine = (() => {
     }
 
     saveFile(files[0]);
-    await new Promise(r => setTimeout(r, 600)); // gap so browsers allow the second file
-    saveFile(files[1]);
-    statusEl.textContent = "Downloaded front and back.";
+    statusEl.textContent = includeBack.checked ? "Downloaded the tag with its back." : "Downloaded the front.";
   }
 
 
@@ -1330,15 +1426,18 @@ const TagEngine = (() => {
     snowledger:"pine", receipt:"ink", stocking:"cranberry", woodcut:"pine", knit:"cranberry", frost:"frost",
     candle:"cranberry", certificate:"plum", chain:"cranberry", crest:"ochre", ticket:"pine", snowflake:"snow",
     secret:"cranberry", until:"cranberry", swap:"cocoa"};
-  const GIFT_EXTRA = {advent:["day"], postmark:["city", "date"], ticket:["date"], until:["date"], swap:["swapNo", "swapArtist", "swapTitle"]};
+  const GIFT_EXTRA = {advent:["day"], postmark:["city", "date"], ticket:["date"], until:["date"], swap:["from", "myTitle", "swapNo", "swapArtist", "swapTitle"]};
   function syncGift() {
     const g = giftEl.value;
     giftFields.hidden = !g;
     document.getElementById("layoutLabel").hidden = !!g;
     document.getElementById("layoutChoices").hidden = !!g;
+    document.getElementById("artFields").hidden = !!g;
+    const pre = document.getElementById("prefill");
+    if (pre && pre.dataset.ready === "1") pre.hidden = !!g;
     const show = new Set(g ? (g === "swap" ? ["note"] : ["to", "from", "note"]).concat(GIFT_EXTRA[g] || []) : []);
     giftFields.querySelectorAll("[data-gf]").forEach(el => { el.style.display = show.has(el.dataset.gf) ? "" : "none"; });
-    giftFields.querySelector(".gf-from-label").textContent = g === "secret" ? "From (printed on the back fold only)" : "From";
+    giftFields.querySelector(".gf-from-label").textContent = g === "secret" ? "From (printed on the back fold only)" : g === "swap" ? "Your name" : "From";
     if (g && GIFT_COLOR[g]) {
       const r = document.querySelector(`input[name="color"][value="${GIFT_COLOR[g]}"]`);
       if (r) r.checked = true;
@@ -1353,6 +1452,7 @@ const TagEngine = (() => {
 
 
   syncGift();
+  syncBack();
   generate();
 })();
 </script>
