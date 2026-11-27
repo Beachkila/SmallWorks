@@ -110,14 +110,30 @@
     .sw-header .title { font-size: 24px; }
     .sw-header .title .sub { font-size: 11px; }
   }
-  footer { text-align: center; margin-top: 24px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--muted); }
-  footer a { color: var(--ink); text-decoration: none; }
+  /* Footer and share section match tag.beachselfgrading.com */
+  footer {
+    background: #161412;
+    text-align: center;
+    padding: 24px 16px calc(28px + env(safe-area-inset-bottom));
+  }
+
+  footer a {
+    color: var(--panel);
+    font-family: Oswald, Arial, sans-serif;
+    font-weight: 700;
+    font-size: clamp(22px, 5vw, 32px);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
   footer a:focus-visible { text-decoration: underline; }
-  @media (hover: hover) { footer a:hover { text-decoration: underline; } }
+  @media (hover: hover) {
+    footer a:hover { text-decoration: underline; }
+  }
 
   .community {
     text-align: center;
-    padding: 4px 16px 36px;
+    padding: 36px 16px 36px;
   }
 
   .community p {
